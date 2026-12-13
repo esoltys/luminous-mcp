@@ -147,6 +147,15 @@ Install directly via the official [MCP Bundle (.mcpb)](https://github.com/modelc
 
 This repository includes `.claude-plugin/plugin.json`, `.mcp.json`, and `skills/luminous/SKILL.md` for direct installation as a local Claude Code plugin from GitHub (requires [Bun](https://bun.sh) v1.1+ on `PATH`).
 
+The repository is also its own plugin marketplace (`.claude-plugin/marketplace.json`), so you can install and update it from inside Claude Code:
+
+```
+/plugin marketplace add esoltys/luminous-mcp
+/plugin install luminous-mcp --marketplace esoltys/luminous-mcp
+```
+
+Update later with `/plugin marketplace update luminous-mcp`. The plugin runs from the repository source with Bun, so it follows `main` rather than a release bundle. This is separate from the Claude Desktop `.mcpb` extension above.
+
 ### Manual Configuration (Claude Desktop, Antigravity, Cursor)
 
 Alternatively, add `luminous` to your `claude_desktop_config.json` or MCP client configuration:
