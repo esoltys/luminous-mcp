@@ -7,7 +7,7 @@ import { buildManifest, listRegisteredTools } from "../scripts/manifest.ts";
 
 const projectRoot = path.resolve(import.meta.dir, "..");
 
-// Typical packaging time is ~10-15s, but the macOS CI runner has occasionally
+// Typical packaging time is ~10-15s, but a CI runner has occasionally
 // hung (child killed at the test timeout, exit code null). Each attempt gets its
 // own kill timer and one retry, and the child's output is kept so a failure says why.
 const PACKAGE_ATTEMPT_TIMEOUT_MS = 60_000;

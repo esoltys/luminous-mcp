@@ -206,10 +206,10 @@ cosign verify-blob SHA256SUMS.txt \
   --bundle SHA256SUMS.txt.sigstore.json \
   --certificate-identity-regexp '^https://github.com/esoltys/luminous-mcp/\.github/workflows/release\.yml@refs/tags/v.*$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-sha256sum --check --ignore-missing SHA256SUMS.txt   # macOS: shasum -a 256 -c
+sha256sum --check --ignore-missing SHA256SUMS.txt
 ```
 
-The `.mcpb` signature verifies the bundle archive itself; the standalone binaries inside are not OS code-signed, so Windows SmartScreen or macOS Gatekeeper may warn on first run.
+The `.mcpb` signature verifies the bundle archive itself; the standalone binaries inside are not OS code-signed, so Windows SmartScreen may warn on first run.
 
 ## Releasing
 
@@ -219,7 +219,7 @@ Bump `version` in `package.json`, `SERVER_VERSION` in `src/constants.ts`, and `v
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-The Release workflow builds `.mcpb` bundles for Windows, macOS (arm64/x64) and Linux (x64/arm64), signs them, writes `SHA256SUMS.txt` (signed with Cosign), publishes `server.json` to the official MCP Registry (`io.github.esoltys/luminous-mcp`), and attaches everything to a GitHub Release. `bun run scripts/package-mcpb.ts --target bun-linux-x64` builds a single cross-compiled bundle locally.
+The Release workflow builds `.mcpb` bundles for Windows (x64) and Linux (x64/arm64), signs them, writes `SHA256SUMS.txt` (signed with Cosign), publishes `server.json` to the official MCP Registry (`io.github.esoltys/luminous-mcp`), and attaches everything to a GitHub Release. `bun run scripts/package-mcpb.ts --target bun-linux-x64` builds a single cross-compiled bundle locally.
 
 ### Claude Directory Status
 
