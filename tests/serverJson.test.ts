@@ -74,7 +74,7 @@ describe("MCP Registry server.json generator", () => {
 
   it("throws when any expected platform bundle checksum is missing", () => {
     const checksums = makeAllChecksums();
-    checksums.delete("luminous-mcp-darwin-arm64.mcpb");
+    checksums.delete("luminous-mcp-linux-arm64.mcpb");
 
     expect(() =>
       buildServerJson({
@@ -82,7 +82,7 @@ describe("MCP Registry server.json generator", () => {
         description: "Test",
         checksums,
       })
-    ).toThrow("Missing SHA-256 checksum for release bundle \"luminous-mcp-darwin-arm64.mcpb\"");
+    ).toThrow("Missing SHA-256 checksum for release bundle \"luminous-mcp-linux-arm64.mcpb\"");
   });
 
   it("generates server.json on disk from package.json and SHA256SUMS.txt", () => {

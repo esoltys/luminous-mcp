@@ -10,7 +10,7 @@ Connects your AI assistants (Claude Desktop, Antigravity, Cursor, Zed, Ollama) t
 
 - **Library Search & Filtering**: Search tracks, albums, artists, genres, composers, and lyrics using SQLite FTS5. Filter by BPM, LUFS loudness, dynamic range, and bit depth.
 - **Listening Analytics**: Inspect play counts, skip rates, top tracks/artists, and forgotten favorites.
-- **Playlist Management**: Query, generate, and populate static and dynamic playlists.
+- **Playlist Management**: Query, generate, and populate static and dynamic playlists. Luminous's built-in auto-playlists are hidden unless you ask for them.
 - **Metadata Hygiene & Library Curation**: Audit library for missing tags (album art, composer, year, lyrics), curate artist profiles and album descriptions with markdown source citations, manage external links, and organize custom genre taxonomies.
 - **Playback Control**: Interact with running Luminous instances for transport controls (play, pause, next/prev, seek, volume, shuffle, repeat) and queue replacement.
 - **Real-Time UI State Sync**: Non-blocking loopback notifications automatically signal running desktop instances to update playlist views immediately upon MCP mutations.
@@ -91,6 +91,10 @@ Luminous MCP implements strict token-efficiency and context window optimization 
 
 - [Bun](https://bun.sh) (v1.1+)
 - [Luminous Music Player](https://github.com/esoltys/luminous) installed with a music library scanned
+
+### Compatibility
+
+The server reads Luminous's database directly and works with any Luminous library from schema 61 up. It was last checked against Luminous 2026.12.1 (schema 109). `get_server_info` reports `isCompatible`, flags a newer library with `newerThanTested`, and lists any table or column the tools need but the database lacks in `schemaProblems`.
 
 ### Installation
 
@@ -202,10 +206,10 @@ cosign verify-blob SHA256SUMS.txt \
   --bundle SHA256SUMS.txt.sigstore.json \
   --certificate-identity-regexp '^https://github.com/esoltys/luminous-mcp/\.github/workflows/release\.yml@refs/tags/v.*$' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
-sha256sum --check --ignore-missing SHA256SUMS.txt   # macOS: shasum -a 256 -c
+sha256sum --check --ignore-missing SHA256SUMS.txt
 ```
 
-The `.mcpb` signature verifies the bundle archive itself; the standalone binaries inside are not OS code-signed, so Windows SmartScreen or macOS Gatekeeper may warn on first run.
+The `.mcpb` signature verifies the bundle archive itself; the standalone binaries inside are not OS code-signed, so Windows SmartScreen may warn on first run.
 
 ## Releasing
 
@@ -215,7 +219,7 @@ Bump `version` in `package.json`, `SERVER_VERSION` in `src/constants.ts`, and `v
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
-The Release workflow builds `.mcpb` bundles for Windows, macOS (arm64/x64) and Linux (x64/arm64), signs them, writes `SHA256SUMS.txt` (signed with Cosign), publishes `server.json` to the official MCP Registry (`io.github.esoltys/luminous-mcp`), and attaches everything to a GitHub Release. `bun run scripts/package-mcpb.ts --target bun-linux-x64` builds a single cross-compiled bundle locally.
+The Release workflow builds `.mcpb` bundles for Windows (x64) and Linux (x64/arm64), signs them, writes `SHA256SUMS.txt` (signed with Cosign), publishes `server.json` to the official MCP Registry (`io.github.esoltys/luminous-mcp`), and attaches everything to a GitHub Release. `bun run scripts/package-mcpb.ts --target bun-linux-x64` builds a single cross-compiled bundle locally.
 
 ### Claude Directory Status
 
