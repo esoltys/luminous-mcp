@@ -1,0 +1,13 @@
+{
+  "name": "luminous-mcp",
+  "owner": {
+    "name": "Eric Soltys"
+  },
+  "plugins": [
+    {
+      "name": "luminous-mcp",
+      "source": "./",
+      "description": "Connects Claude to your local Luminous Music Player library, metadata, playlists, and playback controls"
+    }
+  ]
+}
