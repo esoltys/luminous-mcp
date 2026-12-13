@@ -59,8 +59,9 @@ export function registerSystemTools(server: McpServer, db: LuminousDatabase): vo
           schemaVersion: stats.schemaVersion,
           knownSchemaVersion: stats.knownSchemaVersion,
           isCompatible: stats.isCompatible,
+          // These two are omitted in the healthy case so it costs no tokens
+          // (response stripping keeps `false` and empty arrays).
           schemaProblems: stats.schemaProblems.length > 0 ? stats.schemaProblems : undefined,
-          // Only present when true, so the common case costs no tokens.
           newerThanTested: stats.newerThanTested || undefined,
           trackCount: stats.trackCount,
         },

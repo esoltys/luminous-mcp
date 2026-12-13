@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { existsSync, statSync } from "node:fs";
-import { findSchemaProblems } from "./requiredSchema.ts";
+import { findSchemaProblems, UNREADABLE_DATABASE } from "./requiredSchema.ts";
 import { KNOWN_SCHEMA_VERSION, MIN_SUPPORTED_SCHEMA_VERSION } from "../constants.ts";
 
 export interface DbStats {
@@ -139,7 +139,7 @@ export class LuminousDatabase {
       try {
         schemaProblems = findSchemaProblems(this.getHandle());
       } catch {
-        schemaProblems = ["unreadable database"];
+        schemaProblems = [UNREADABLE_DATABASE];
       }
     }
     const isCompatible =

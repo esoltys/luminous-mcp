@@ -26,6 +26,9 @@ const REQUIRED_SCHEMA: ReadonlyArray<{
   { table: "playlist_items", required: false, columns: ["playlist_id", "song_id", "position"] },
 ];
 
+/** Reported by callers when the database can't be opened to check it at all. */
+export const UNREADABLE_DATABASE = "unreadable database";
+
 /**
  * Lists what is missing from `db` as `table` or `table.column` entries; empty
  * when the database has everything the tools rely on.
