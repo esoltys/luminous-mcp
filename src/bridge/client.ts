@@ -5,6 +5,7 @@ import {
 } from "../constants.ts";
 import type {
   BridgeClientOptions,
+  CoverTarget,
   PlaybackControlParams,
   PlaybackState,
   PlayTracksParams,
@@ -12,9 +13,12 @@ import type {
 
 export class LuminousBridgeError extends Error {
   public readonly isConnectionError: boolean;
+  /** HTTP status of a failed bridge response; undefined for connection failures. */
+  public readonly status?: number;
 
-  constructor(message: string, isConnectionError = false) {
+  constructor(message: string, isConnectionError = false, status?: number) {
     super(message);
+    this.status = status;
     this.name = "LuminousBridgeError";
     this.isConnectionError = isConnectionError;
   }
@@ -86,7 +90,7 @@ export class LuminousBridgeClient {
         } catch {
           // ignore non-json error responses
         }
-        throw new LuminousBridgeError(errMsg, false);
+        throw new LuminousBridgeError(errMsg, false, res.status);
       }
 
       return (await res.json()) as T;
@@ -171,6 +175,30 @@ export class LuminousBridgeClient {
         }),
       }
     );
+  }
+
+  /**
+   * Sets (or, when filePath is null, clears) the custom cover art of an entity.
+   * Luminous validates, resizes and stores the image and refreshes its own UI.
+   * A 404 means the running Luminous predates the /covers/custom route.
+   */
+  public async setCoverArt(target: CoverTarget, filePath: string | null): Promise<void> {
+    try {
+      await this.request(
+        "/covers/custom",
+        { method: "POST", body: JSON.stringify({ target, file_path: filePath }) },
+        // Luminous decodes and downscales the image before replying, so allow more than the 1.5 s default.
+        10_000
+      );
+    } catch (err) {
+      if (err instanceof LuminousBridgeError && err.status === 404) {
+        throw new LuminousBridgeError(
+          "This version of Luminous does not support setting cover art over the bridge. Update Luminous and try again.",
+          false
+        );
+      }
+      throw err;
+    }
   }
 
   /**

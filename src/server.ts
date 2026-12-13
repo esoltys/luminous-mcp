@@ -5,6 +5,7 @@ import { LuminousDatabase } from "./db/connection.ts";
 import { resolveDbPath } from "./db/paths.ts";
 import { loadTagVocabulary, setTagVocabulary, type TagVocabulary } from "./db/tagVocabulary.ts";
 import { registerAnalyticsTools } from "./tools/analytics.ts";
+import { registerCoverTools } from "./tools/covers.ts";
 import { registerCurationTools } from "./tools/curation.ts";
 import { registerLibraryTools } from "./tools/library.ts";
 import { registerPlaybackTools } from "./tools/playback.ts";
@@ -54,6 +55,7 @@ export function createMcpServer(options: ServerOptions = {}): ServerContext {
   registerAnalyticsTools(server, db);
   registerPlaylistTools(server, db, bridge);
   registerCurationTools(server, db, bridge);
+  registerCoverTools(server, db, bridge);
   registerPlaybackTools(server, bridge, db);
 
   return { server, db, bridge };

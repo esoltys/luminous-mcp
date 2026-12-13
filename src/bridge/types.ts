@@ -64,3 +64,10 @@ export interface BridgeClientOptions {
   timeoutMs?: number;
   fetchFn?: typeof fetch;
 }
+
+/** Identifies the entity whose custom cover art is set or cleared. Mirrors Luminous's `CoverTarget`. */
+export type CoverTarget =
+  | { kind: "playlist"; id: number }
+  | { kind: "album"; album_key: string }
+  | { kind: "artist"; key: string }
+  | { kind: "radio_station"; uuid: string };
