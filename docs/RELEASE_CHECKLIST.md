@@ -14,7 +14,7 @@ everything; the steps below are what happens around it.
 - [ ] Compare `KNOWN_SCHEMA_VERSION` in `src/constants.ts` with Luminous's
       `CURRENT_SCHEMA_VERSION` (`src-tauri/src/db.rs`). `get_server_info` reports a newer
       database as incompatible, so bump it for each app migration this server has been
-      checked against (it sat at 82 against schema 85 until #117).
+      checked against (it sat at 82 against schema 85 until #117, and at 85 against 109 until #123).
 - [ ] Optional but worth it: run `main` read-only against a real library
       (`get_server_info`, `get_artist_profile`, `list_artists`, `list_artist_tags`).
 

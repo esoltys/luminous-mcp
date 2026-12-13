@@ -254,6 +254,16 @@ describe("Playlist Database Layer", () => {
       expect(results[0].is_dynamic).toBe(false);
     });
 
+    it("hides system playlists unless include_system is set (schema 87+)", () => {
+      db.run("ALTER TABLE playlists ADD COLUMN is_system INTEGER NOT NULL DEFAULT 0");
+      db.run("UPDATE playlists SET is_system = 1 WHERE id = 2");
+
+      expect(listPlaylists(db).map((p) => p.name)).toEqual(["Chill Electronic"]);
+      expect(listPlaylists(db, { include_system: true }).length).toBe(2);
+      // System playlists stay readable by name.
+      expect(getPlaylistTracks(db, { playlist_name: "Top Rated Jazz" }).playlist.name).toBe("Top Rated Jazz");
+    });
+
     it("returns empty array if playlists table is missing", () => {
       const emptyDb = new Database(":memory:");
       const results = listPlaylists(emptyDb);

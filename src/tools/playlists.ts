@@ -36,6 +36,13 @@ export function registerPlaylistTools(
         .default(true)
         .optional()
         .describe("Whether to include dynamic/smart playlists (default true)"),
+      include_system: z
+        .boolean()
+        .default(false)
+        .optional()
+        .describe(
+          "Whether to include Luminous's built-in auto-playlists such as genre, decade and daypart mixes (default false)"
+        ),
       },
       annotations: READ_ONLY_LOCAL,
     },
@@ -45,6 +52,7 @@ export function registerPlaylistTools(
         const results = listPlaylists(handle, {
           query: params.query,
           include_dynamic: params.include_dynamic,
+          include_system: params.include_system,
         });
 
         return formatMcpResponse(results);
