@@ -207,26 +207,9 @@ export function getPlaylistTracks(
     updated: number | null;
   }
 
-  let playlistRow: PlaylistRow | null = null;
-
-  if (params.playlist_id !== undefined) {
-    playlistRow = db
-      .query<PlaylistRow, [number]>("SELECT id, name, dynamic_enabled, dynamic_spec, created, updated FROM playlists WHERE id = ?1")
-      .get(params.playlist_id);
-    if (!playlistRow) {
-      throw new Error(`Playlist with ID ${params.playlist_id} not found.`);
-    }
-  } else {
-    const trimmedName = params.playlist_name!.trim();
-    playlistRow = db
-      .query<PlaylistRow, [string]>(
-        "SELECT id, name, dynamic_enabled, dynamic_spec, created, updated FROM playlists WHERE LOWER(TRIM(name)) = LOWER(TRIM(?1)) ORDER BY id ASC LIMIT 1"
-      )
-      .get(trimmedName);
-    if (!playlistRow) {
-      throw new Error(`Playlist with name "${trimmedName}" not found.`);
-    }
-  }
+  const playlistRow = db
+    .query<PlaylistRow, [number]>("SELECT id, name, dynamic_enabled, dynamic_spec, created, updated FROM playlists WHERE id = ?1")
+    .get(resolvePlaylistId(db, params))!;
 
   const itemsAvailable = hasTable(db, "playlist_items");
   if (!itemsAvailable) {
@@ -497,26 +480,9 @@ export function addTracksToPlaylist(
     dynamic_enabled: number;
   }
 
-  let playlistRow: PlaylistRow | null = null;
-
-  if (params.playlist_id !== undefined) {
-    playlistRow = db
-      .query<PlaylistRow, [number]>("SELECT id, name, dynamic_enabled FROM playlists WHERE id = ?1")
-      .get(params.playlist_id);
-    if (!playlistRow) {
-      throw new Error(`Playlist with ID ${params.playlist_id} not found.`);
-    }
-  } else {
-    const trimmedName = params.playlist_name!.trim();
-    playlistRow = db
-      .query<PlaylistRow, [string]>(
-        "SELECT id, name, dynamic_enabled FROM playlists WHERE LOWER(TRIM(name)) = LOWER(TRIM(?1)) ORDER BY id ASC LIMIT 1"
-      )
-      .get(trimmedName);
-    if (!playlistRow) {
-      throw new Error(`Playlist with name "${trimmedName}" not found.`);
-    }
-  }
+  const playlistRow = db
+    .query<PlaylistRow, [number]>("SELECT id, name, dynamic_enabled FROM playlists WHERE id = ?1")
+    .get(resolvePlaylistId(db, params))!;
 
   if (Boolean(playlistRow.dynamic_enabled)) {
     throw new Error(

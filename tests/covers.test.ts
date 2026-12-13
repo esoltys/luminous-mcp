@@ -82,15 +82,14 @@ describe("set_cover_art", () => {
   });
 
   test.each([
-    [{ kind: "playlist", playlist_id: 999, image_path: "IMG" }, "not found"],
-    [{ kind: "playlist", image_path: "IMG" }, "playlist_id or playlist_name"],
-    [{ kind: "album", image_path: "IMG" }, "album_key is required"],
-    [{ kind: "playlist", playlist_id: 237, image_path: "relative.jpg" }, "absolute"],
-    [{ kind: "playlist", playlist_id: 237, image_path: "C:\\x\\a.tiff" }, "Unsupported image type"],
-    [{ kind: "playlist", playlist_id: 237, image_path: path.join(os.tmpdir(), "nope-missing.png") }, "not found"],
-  ])("rejects bad input %#", async (args, msg) => {
-    const a = { ...args, image_path: args.image_path === "IMG" ? imagePath : args.image_path };
-    const { res, text } = await call(a);
+    ["unknown playlist id", () => ({ kind: "playlist", playlist_id: 999, image_path: imagePath }), "not found"],
+    ["no playlist reference", () => ({ kind: "playlist", image_path: imagePath }), "playlist_id or playlist_name"],
+    ["album without key", () => ({ kind: "album", image_path: imagePath }), "album_key is required"],
+    ["relative path", () => ({ kind: "playlist", playlist_id: 237, image_path: "relative.jpg" }), "absolute"],
+    ["unsupported extension", () => ({ kind: "playlist", playlist_id: 237, image_path: path.join(dir, "a.tiff") }), "Unsupported image type"],
+    ["missing file", () => ({ kind: "playlist", playlist_id: 237, image_path: path.join(dir, "missing.png") }), "not found"],
+  ])("rejects bad input: %s", async (_name, makeArgs, msg) => {
+    const { res, text } = await call(makeArgs());
     expect(res.isError).toBe(true);
     expect(text).toContain(msg);
     expect(calls).toHaveLength(0);

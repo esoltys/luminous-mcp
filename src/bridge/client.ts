@@ -13,9 +13,12 @@ import type {
 
 export class LuminousBridgeError extends Error {
   public readonly isConnectionError: boolean;
+  /** HTTP status of a failed bridge response; undefined for connection failures. */
+  public readonly status?: number;
 
-  constructor(message: string, isConnectionError = false) {
+  constructor(message: string, isConnectionError = false, status?: number) {
     super(message);
+    this.status = status;
     this.name = "LuminousBridgeError";
     this.isConnectionError = isConnectionError;
   }
@@ -87,7 +90,7 @@ export class LuminousBridgeClient {
         } catch {
           // ignore non-json error responses
         }
-        throw new LuminousBridgeError(errMsg, false);
+        throw new LuminousBridgeError(errMsg, false, res.status);
       }
 
       return (await res.json()) as T;
@@ -184,10 +187,11 @@ export class LuminousBridgeClient {
       await this.request(
         "/covers/custom",
         { method: "POST", body: JSON.stringify({ target, file_path: filePath }) },
-        10000
+        // Luminous decodes and downscales the image before replying, so allow more than the 1.5 s default.
+        10_000
       );
     } catch (err) {
-      if (err instanceof LuminousBridgeError && /status 404/.test(err.message)) {
+      if (err instanceof LuminousBridgeError && err.status === 404) {
         throw new LuminousBridgeError(
           "This version of Luminous does not support setting cover art over the bridge. Update Luminous and try again.",
           false
