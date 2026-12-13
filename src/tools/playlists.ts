@@ -25,7 +25,7 @@ export function registerPlaylistTools(
     {
       title: "List Playlists",
       description:
-        "List all user playlists and dynamic/smart playlists in the Luminous music library, including item counts and creation timestamps.",
+        "List user playlists and dynamic/smart playlists in the Luminous music library, including item counts and creation timestamps. Luminous's built-in auto-playlists (genre, decade, daypart mixes) are hidden unless include_system is true.",
       inputSchema: {
       query: z
         .string()
