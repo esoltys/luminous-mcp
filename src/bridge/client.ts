@@ -5,6 +5,7 @@ import {
 } from "../constants.ts";
 import type {
   BridgeClientOptions,
+  CoverTarget,
   PlaybackControlParams,
   PlaybackState,
   PlayTracksParams,
@@ -171,6 +172,29 @@ export class LuminousBridgeClient {
         }),
       }
     );
+  }
+
+  /**
+   * Sets (or, when filePath is null, clears) the custom cover art of an entity.
+   * Luminous validates, resizes and stores the image and refreshes its own UI.
+   * A 404 means the running Luminous predates the /covers/custom route.
+   */
+  public async setCoverArt(target: CoverTarget, filePath: string | null): Promise<void> {
+    try {
+      await this.request(
+        "/covers/custom",
+        { method: "POST", body: JSON.stringify({ target, file_path: filePath }) },
+        10000
+      );
+    } catch (err) {
+      if (err instanceof LuminousBridgeError && /status 404/.test(err.message)) {
+        throw new LuminousBridgeError(
+          "This version of Luminous does not support setting cover art over the bridge. Update Luminous and try again.",
+          false
+        );
+      }
+      throw err;
+    }
   }
 
   /**

@@ -588,3 +588,33 @@ export function addTracksToPlaylist(
     track_ids: trackIds,
   };
 }
+
+/**
+ * Resolves a playlist reference (numeric id or case-insensitive name) to its id.
+ * Throws a descriptive error if the playlist does not exist, so callers never
+ * hold an id that points at nothing.
+ */
+export function resolvePlaylistId(
+  db: Database,
+  ref: { playlist_id?: number; playlist_name?: string }
+): number {
+  if (!hasTable(db, "playlists")) {
+    throw new Error("Playlists table not found in database.");
+  }
+  if (ref.playlist_id !== undefined) {
+    const row = db
+      .query<{ id: number }, [number]>("SELECT id FROM playlists WHERE id = ?1")
+      .get(ref.playlist_id);
+    if (!row) throw new Error(`Playlist with ID ${ref.playlist_id} not found.`);
+    return row.id;
+  }
+  const name = ref.playlist_name?.trim();
+  if (!name) throw new Error("Either playlist_id or playlist_name must be provided.");
+  const row = db
+    .query<{ id: number }, [string]>(
+      "SELECT id FROM playlists WHERE LOWER(TRIM(name)) = LOWER(TRIM(?1)) ORDER BY id ASC LIMIT 1"
+    )
+    .get(name);
+  if (!row) throw new Error(`Playlist with name "${name}" not found.`);
+  return row.id;
+}

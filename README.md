@@ -11,6 +11,7 @@ Connects your AI assistants (Claude Desktop, Antigravity, Cursor, Zed, Ollama) t
 - **Library Search & Filtering**: Search tracks, albums, artists, genres, composers, and lyrics using SQLite FTS5. Filter by BPM, LUFS loudness, dynamic range, and bit depth.
 - **Listening Analytics**: Inspect play counts, skip rates, top tracks/artists, and forgotten favorites.
 - **Playlist Management**: Query, generate, and populate static and dynamic playlists. Luminous's built-in auto-playlists are hidden unless you ask for them.
+- **Custom Cover Art**: Set or clear cover images for playlists, albums, artists, and radio stations from a local image file (needs Luminous running and a version with the `/covers/custom` bridge route).
 - **Metadata Hygiene & Library Curation**: Audit library for missing tags (album art, composer, year, lyrics), curate artist profiles and album descriptions with markdown source citations, manage external links, and organize custom genre taxonomies.
 - **Playback Control**: Interact with running Luminous instances for transport controls (play, pause, next/prev, seek, volume, shuffle, repeat) and queue replacement.
 - **Real-Time UI State Sync**: Non-blocking loopback notifications automatically signal running desktop instances to update playlist views immediately upon MCP mutations.
@@ -64,6 +65,7 @@ Here are prompt examples demonstrating natural language queries you can ask your
 - "Create a new playlist called 'Indie & Synth Gems' and populate it with 10 tracks by Cannons and similar electronic/alternative artists in my library."
 - "Find my top 10 most played Country and Southern Rock tracks (like Ella Langley or Brothers Osborne) and add them to a new playlist named 'Country Favorites'."
 - "List all of my current playlists and how many tracks each one contains."
+- "Set the cover of my 'AOTY 2026' playlist to C:\\Users\\me\\Pictures\\aoty.jpg."
 
 ### Metadata Hygiene & Library Auditing
 
