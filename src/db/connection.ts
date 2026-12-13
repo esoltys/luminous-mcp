@@ -1,6 +1,7 @@
 import { Database } from "bun:sqlite";
 import { existsSync, statSync } from "node:fs";
-import { KNOWN_SCHEMA_VERSION } from "../constants.ts";
+import { findSchemaProblems, UNREADABLE_DATABASE } from "./requiredSchema.ts";
+import { KNOWN_SCHEMA_VERSION, MIN_SUPPORTED_SCHEMA_VERSION } from "../constants.ts";
 
 export interface DbStats {
   dbPath: string;
@@ -9,7 +10,12 @@ export interface DbStats {
   fileSizeBytes: number | null;
   schemaVersion: number;
   knownSchemaVersion: number;
+  /** Tables or columns the tools need that this database lacks (see requiredSchema.ts). */
+  schemaProblems: string[];
+  /** False for a missing database, one older than MIN_SUPPORTED_SCHEMA_VERSION, or one with schemaProblems. */
   isCompatible: boolean;
+  /** True when the schema is newer than KNOWN_SCHEMA_VERSION; still compatible. */
+  newerThanTested: boolean;
   trackCount: number;
 }
 
@@ -128,7 +134,16 @@ export class LuminousDatabase {
       trackCount = this.getTrackCount();
     }
 
-    const isCompatible = schemaVersion > 0 && schemaVersion <= KNOWN_SCHEMA_VERSION;
+    let schemaProblems: string[] = [];
+    if (exists) {
+      try {
+        schemaProblems = findSchemaProblems(this.getHandle());
+      } catch {
+        schemaProblems = [UNREADABLE_DATABASE];
+      }
+    }
+    const isCompatible =
+      schemaVersion >= MIN_SUPPORTED_SCHEMA_VERSION && schemaProblems.length === 0;
 
     return {
       dbPath: this.dbPath,
@@ -137,7 +152,9 @@ export class LuminousDatabase {
       fileSizeBytes,
       schemaVersion,
       knownSchemaVersion: KNOWN_SCHEMA_VERSION,
+      schemaProblems,
       isCompatible,
+      newerThanTested: schemaVersion > KNOWN_SCHEMA_VERSION,
       trackCount,
     };
   }

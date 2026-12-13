@@ -11,10 +11,10 @@ everything; the steps below are what happens around it.
 
 ## Compatibility with Luminous
 
-- [ ] Compare `KNOWN_SCHEMA_VERSION` in `src/constants.ts` with Luminous's
-      `CURRENT_SCHEMA_VERSION` (`src-tauri/src/db.rs`). `get_server_info` reports a newer
-      database as incompatible, so bump it for each app migration this server has been
-      checked against (it sat at 82 against schema 85 until #117).
+- [ ] Skim the new Luminous migrations (`MIGRATIONS` in `src-tauri/src/db.rs`) for any that
+      rename or drop a table or column this server uses. If none, raise `KNOWN_SCHEMA_VERSION`
+      in `src/constants.ts` to Luminous's `CURRENT_SCHEMA_VERSION`. It is informational:
+      `get_server_info` reports a newer database as compatible with `newerThanTested`.
 - [ ] Optional but worth it: run `main` read-only against a real library
       (`get_server_info`, `get_artist_profile`, `list_artists`, `list_artist_tags`).
 

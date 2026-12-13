@@ -88,7 +88,7 @@ describe("MCP System Tools", () => {
     const writer = new Database(tempDbPath);
     writer.run("CREATE TABLE schema_version (version INTEGER PRIMARY KEY);");
     writer.run(`INSERT INTO schema_version (version) VALUES (${KNOWN_SCHEMA_VERSION});`);
-    writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT);");
+    writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT, artist TEXT, album TEXT, path TEXT);");
     writer.run("INSERT INTO songs (title) VALUES ('Song 1'), ('Song 2');");
     writer.close();
 

@@ -25,7 +25,7 @@ export function registerPlaylistTools(
     {
       title: "List Playlists",
       description:
-        "List all user playlists and dynamic/smart playlists in the Luminous music library, including item counts and creation timestamps.",
+        "List user playlists and dynamic/smart playlists in the Luminous music library, including item counts and creation timestamps. Luminous's built-in auto-playlists (genre, decade, daypart mixes) are hidden unless include_system is true.",
       inputSchema: {
       query: z
         .string()
@@ -36,6 +36,13 @@ export function registerPlaylistTools(
         .default(true)
         .optional()
         .describe("Whether to include dynamic/smart playlists (default true)"),
+      include_system: z
+        .boolean()
+        .default(false)
+        .optional()
+        .describe(
+          "Whether to include Luminous's built-in auto-playlists such as genre, decade and daypart mixes (default false)"
+        ),
       },
       annotations: READ_ONLY_LOCAL,
     },
@@ -45,6 +52,7 @@ export function registerPlaylistTools(
         const results = listPlaylists(handle, {
           query: params.query,
           include_dynamic: params.include_dynamic,
+          include_system: params.include_system,
         });
 
         return formatMcpResponse(results);

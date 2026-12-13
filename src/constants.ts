@@ -2,16 +2,26 @@ export const SERVER_NAME = "luminous-mcp";
 export const SERVER_VERSION = "1.13.0";
 
 /**
- * Current database schema version supported by this server,
- * matching Luminous Music Player's CURRENT_SCHEMA_VERSION.
- *
- * 83 made `artist_profiles.artist_key` case-insensitive, 84 added
- * `artist_profiles.country` and 85 added `artist_context_enrichment.country`;
- * this server reads and writes the first two. `get_server_info` reports a
- * database newer than this as incompatible, so bump it with each app migration
- * the server has been checked against.
+ * Oldest Luminous schema version this server supports (the loved flag and
+ * offline mode arrived in 61). A database below it is reported incompatible.
+ * Newer columns are probed with `hasColumn`, so older libraries degrade rather
+ * than fail.
  */
-export const KNOWN_SCHEMA_VERSION = 85;
+export const MIN_SUPPORTED_SCHEMA_VERSION = 61;
+
+/**
+ * Newest Luminous schema version this server has been checked against
+ * (Luminous 2026.12.1 is 109). Informational only: Luminous migrations are
+ * additive, so a newer database is still reported compatible, with
+ * `newerThanTested` set. Bump it when you verify a newer release; nothing
+ * breaks if you don't.
+ *
+ * Notable: 83 made `artist_profiles.artist_key` case-insensitive, 84 and 85
+ * added `country` to `artist_profiles` and `artist_context_enrichment`, and 87
+ * added `playlists.is_system`, which `list_playlists` uses to hide built-in
+ * auto-playlists.
+ */
+export const KNOWN_SCHEMA_VERSION = 109;
 
 /**
  * SongSource discriminant for files opened directly from outside watched folders

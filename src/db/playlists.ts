@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { hasTable } from "./filters.ts";
+import { hasColumn, hasTable } from "./filters.ts";
 
 /**
  * Reserved playlist names in Luminous Music Player.
@@ -33,6 +33,8 @@ export interface PlaylistSummary {
 export interface ListPlaylistsParams {
   query?: string;
   include_dynamic?: boolean;
+  /** Include Luminous's built-in auto-playlists (genre, decade, daypart...). Default false. */
+  include_system?: boolean;
 }
 
 export interface GetPlaylistTracksParams {
@@ -128,6 +130,11 @@ export function listPlaylists(
 
   if (params.include_dynamic === false) {
     conditions.push("p.dynamic_enabled = 0");
+  }
+
+  // `is_system` arrived with Luminous schema 87; older libraries have no system playlists.
+  if (!params.include_system && hasColumn(db, "playlists", "is_system")) {
+    conditions.push("p.is_system = 0");
   }
 
   if (params.query && params.query.trim() !== "") {
