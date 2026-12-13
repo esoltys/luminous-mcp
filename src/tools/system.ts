@@ -59,6 +59,8 @@ export function registerSystemTools(server: McpServer, db: LuminousDatabase): vo
           schemaVersion: stats.schemaVersion,
           knownSchemaVersion: stats.knownSchemaVersion,
           isCompatible: stats.isCompatible,
+          // Only present when true, so the common case costs no tokens.
+          newerThanTested: stats.newerThanTested || undefined,
           trackCount: stats.trackCount,
         },
       };

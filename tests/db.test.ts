@@ -3,7 +3,7 @@ import { Database } from "bun:sqlite";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { KNOWN_SCHEMA_VERSION } from "../src/constants.ts";
+import { KNOWN_SCHEMA_VERSION, MIN_SUPPORTED_SCHEMA_VERSION } from "../src/constants.ts";
 import { LuminousDatabase } from "../src/db/connection.ts";
 
 describe("LuminousDatabase", () => {
@@ -98,6 +98,30 @@ describe("LuminousDatabase", () => {
 
     db.close();
     expect(db.isOpen()).toBe(false);
+  });
+
+  it("treats a newer schema as compatible but flags it, and an ancient one as incompatible", () => {
+    const stats = (version: number) => {
+      const file = path.join(tempDir, `v${version}.db`);
+      const writer = new Database(file);
+      writer.run("CREATE TABLE schema_version (version INTEGER NOT NULL);");
+      writer.run(`INSERT INTO schema_version (version) VALUES (${version});`);
+      writer.close();
+      const db = new LuminousDatabase(file);
+      const result = db.getStats();
+      db.close();
+      return result;
+    };
+
+    const newer = stats(KNOWN_SCHEMA_VERSION + 5);
+    expect(newer.isCompatible).toBe(true);
+    expect(newer.newerThanTested).toBe(true);
+
+    const tested = stats(KNOWN_SCHEMA_VERSION);
+    expect(tested.isCompatible).toBe(true);
+    expect(tested.newerThanTested).toBe(false);
+
+    expect(stats(MIN_SUPPORTED_SCHEMA_VERSION - 1).isCompatible).toBe(false);
   });
 
   it("handles missing tables gracefully in initialized database", () => {

@@ -1,6 +1,6 @@
 import { Database } from "bun:sqlite";
 import { existsSync, statSync } from "node:fs";
-import { KNOWN_SCHEMA_VERSION } from "../constants.ts";
+import { KNOWN_SCHEMA_VERSION, MIN_SUPPORTED_SCHEMA_VERSION } from "../constants.ts";
 
 export interface DbStats {
   dbPath: string;
@@ -9,7 +9,10 @@ export interface DbStats {
   fileSizeBytes: number | null;
   schemaVersion: number;
   knownSchemaVersion: number;
+  /** False only for a missing database or one older than MIN_SUPPORTED_SCHEMA_VERSION. */
   isCompatible: boolean;
+  /** True when the schema is newer than KNOWN_SCHEMA_VERSION; still compatible. */
+  newerThanTested: boolean;
   trackCount: number;
 }
 
@@ -128,7 +131,7 @@ export class LuminousDatabase {
       trackCount = this.getTrackCount();
     }
 
-    const isCompatible = schemaVersion > 0 && schemaVersion <= KNOWN_SCHEMA_VERSION;
+    const isCompatible = schemaVersion >= MIN_SUPPORTED_SCHEMA_VERSION;
 
     return {
       dbPath: this.dbPath,
@@ -138,6 +141,7 @@ export class LuminousDatabase {
       schemaVersion,
       knownSchemaVersion: KNOWN_SCHEMA_VERSION,
       isCompatible,
+      newerThanTested: schemaVersion > KNOWN_SCHEMA_VERSION,
       trackCount,
     };
   }
