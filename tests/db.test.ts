@@ -48,7 +48,7 @@ describe("LuminousDatabase", () => {
     const writer = new Database(tempDbPath);
     writer.run("CREATE TABLE schema_version (version INTEGER PRIMARY KEY);");
     writer.run(`INSERT INTO schema_version (version) VALUES (${KNOWN_SCHEMA_VERSION});`);
-    writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT, artist TEXT);");
+    writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT, artist TEXT, album TEXT, path TEXT);");
     writer.run("INSERT INTO songs (title, artist) VALUES ('Track 1', 'Artist A');");
     writer.run("INSERT INTO songs (title, artist) VALUES ('Track 2', 'Artist B');");
     writer.run("INSERT INTO songs (title, artist) VALUES ('Track 3', 'Artist C');");
@@ -85,7 +85,7 @@ describe("LuminousDatabase", () => {
     const writer = new Database(tempDbPath);
     writer.run("CREATE TABLE schema_version (version INTEGER PRIMARY KEY);");
     writer.run(`INSERT INTO schema_version (version) VALUES (${KNOWN_SCHEMA_VERSION});`);
-    writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT, artist TEXT);");
+    writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT, artist TEXT, album TEXT, path TEXT);");
     writer.run("INSERT INTO songs (title, artist) VALUES ('Track 1', 'Artist A');");
     writer.close();
 
@@ -106,6 +106,7 @@ describe("LuminousDatabase", () => {
       const writer = new Database(file);
       writer.run("CREATE TABLE schema_version (version INTEGER NOT NULL);");
       writer.run(`INSERT INTO schema_version (version) VALUES (${version});`);
+      writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT, artist TEXT, album TEXT, path TEXT);");
       writer.close();
       const db = new LuminousDatabase(file);
       const result = db.getStats();
@@ -122,6 +123,27 @@ describe("LuminousDatabase", () => {
     expect(tested.newerThanTested).toBe(false);
 
     expect(stats(MIN_SUPPORTED_SCHEMA_VERSION - 1).isCompatible).toBe(false);
+  });
+
+  it("reports a renamed core column as incompatible whatever the schema version", () => {
+    const writer = new Database(tempDbPath);
+    writer.run("CREATE TABLE schema_version (version INTEGER NOT NULL);");
+    writer.run(`INSERT INTO schema_version (version) VALUES (${KNOWN_SCHEMA_VERSION});`);
+    writer.run("CREATE TABLE songs (id INTEGER PRIMARY KEY, title TEXT, artist TEXT, album TEXT, filepath TEXT);");
+    writer.run("CREATE TABLE playlists (id INTEGER PRIMARY KEY, name TEXT);");
+    writer.close();
+
+    const db = new LuminousDatabase(tempDbPath);
+    const stats = db.getStats();
+    db.close();
+
+    expect(stats.isCompatible).toBe(false);
+    expect(stats.schemaProblems).toEqual([
+      "songs.path",
+      "playlists.dynamic_enabled",
+      "playlists.dynamic_spec",
+      "playlists.created",
+    ]);
   });
 
   it("handles missing tables gracefully in initialized database", () => {
