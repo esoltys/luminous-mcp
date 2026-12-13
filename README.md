@@ -10,7 +10,7 @@ Connects your AI assistants (Claude Desktop, Antigravity, Cursor, Zed, Ollama) t
 
 - **Library Search & Filtering**: Search tracks, albums, artists, genres, composers, and lyrics using SQLite FTS5. Filter by BPM, LUFS loudness, dynamic range, and bit depth.
 - **Listening Analytics**: Inspect play counts, skip rates, top tracks/artists, and forgotten favorites.
-- **Playlist Management**: Query, generate, and populate static and dynamic playlists.
+- **Playlist Management**: Query, generate, and populate static and dynamic playlists. Luminous's built-in auto-playlists are hidden unless you ask for them.
 - **Metadata Hygiene & Library Curation**: Audit library for missing tags (album art, composer, year, lyrics), curate artist profiles and album descriptions with markdown source citations, manage external links, and organize custom genre taxonomies.
 - **Playback Control**: Interact with running Luminous instances for transport controls (play, pause, next/prev, seek, volume, shuffle, repeat) and queue replacement.
 - **Real-Time UI State Sync**: Non-blocking loopback notifications automatically signal running desktop instances to update playlist views immediately upon MCP mutations.
@@ -91,6 +91,10 @@ Luminous MCP implements strict token-efficiency and context window optimization 
 
 - [Bun](https://bun.sh) (v1.1+)
 - [Luminous Music Player](https://github.com/esoltys/luminous) installed with a music library scanned
+
+### Compatibility
+
+The server reads Luminous's database directly and works with any Luminous library from schema 61 up. It was last checked against Luminous 2026.12.1 (schema 109). `get_server_info` reports `isCompatible`, flags a newer library with `newerThanTested`, and lists any table or column the tools need but the database lacks in `schemaProblems`.
 
 ### Installation
 

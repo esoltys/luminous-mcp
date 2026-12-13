@@ -1,5 +1,5 @@
 export const SERVER_NAME = "luminous-mcp";
-export const SERVER_VERSION = "1.13.0";
+export const SERVER_VERSION = "1.14.0";
 
 /**
  * Oldest Luminous schema version this server supports (the loved flag and
